@@ -5,6 +5,7 @@
 > 🎯 **In this chapter you will learn**
 > - how to create a project and deploy a model on ai.azure.com
 > - how to call it from Python with the standard OpenAI SDK
+> - what a JSONL batch file looks like, line by line
 > - how to run cheap Batch jobs and keep costs under control
 
 This project's teacher model, embedding model and LLM judges all ran on **Azure AI Foundry** (`ai.azure.com`). This page is the short guide I wish I had on day one.
@@ -56,17 +57,134 @@ r = client.chat.completions.create(
 print(r.choices[0].message.content)
 ```
 
-## Step 5: Run a Batch job
-```python
-f = client.files.create(file=open("batch_in_part01.jsonl", "rb"), purpose="batch")
-b = client.batches.create(input_file_id=f.id, endpoint="/chat/completions", completion_window="24h")
-# later…
-b = client.batches.retrieve(b.id)        # status: validating → in_progress → completed
-out = client.files.content(b.output_file_id).text   # one JSON result per line
-```
-Each input line looks like [`examples/batch_request.jsonl`](../examples/batch_request.jsonl). Its `custom_id` (we use the `jobKey`) is how you match results back to postings.
+## Step 5: Ask for structured JSON (so you never parse free text)
+Add a **JSON schema** to the call. With `strict: True`, the model can only answer in that exact shape:
 
-## Step 6: Partner models as judges
+```python
+schema = {"type": "object", "additionalProperties": False, "required": ["skills"],
+          "properties": {"skills": {"type": "array", "items": {"type": "string"}}}}
+
+r = client.chat.completions.create(
+    model=os.environ["EXTRACTOR_DEPLOYMENT"],
+    messages=[{"role": "user", "content": "List the skills in: 'We need strong Python and SQL.'"}],
+    response_format={"type": "json_schema",
+                     "json_schema": {"name": "skills", "schema": schema, "strict": True}})
+print(r.choices[0].message.content)        # → {"skills": ["Python", "SQL"]}
+```
+
+## Step 6: Run thousands of calls with the Batch API
+
+Direct calls are fine for 20 postings. For thousands, the **Batch API** is better: you upload **one file with all requests**, Azure processes them in the background, and you download **one file with all answers**. It costs about half as much and has no rate-limit juggling.
+
+### 6.1 What is a JSONL file?
+**JSONL** (JSON Lines) is a text file with **one complete JSON object per line**. There are no commas between lines and no surrounding `[ ]`. A batch input file with three postings looks like this when opened in a text editor (lines shortened here):
+
+```text
+{"custom_id": "LinkedIn|1001", "method": "POST", "url": "/chat/completions", "body": {"model": "extractor-batch", "messages": [...]}}
+{"custom_id": "Indeed|2002",   "method": "POST", "url": "/chat/completions", "body": {"model": "extractor-batch", "messages": [...]}}
+{"custom_id": "Glassdoor|3003","method": "POST", "url": "/chat/completions", "body": {"model": "extractor-batch", "messages": [...]}}
+```
+
+### 6.2 One input line, unfolded
+Here is the first line from above, pretty-printed and annotated. In the real file it sits on **one line**.
+
+```jsonc
+{
+  "custom_id": "LinkedIn|1001",          // YOUR id → used to match the answer back to the posting
+  "method": "POST",
+  "url": "/chat/completions",            // which API to call
+  "body": {                              // exactly what you would send in a normal call
+    "model": "extractor-batch",          // the deployment name (type: Global Batch)
+    "messages": [
+      {"role": "system", "content": "You are an expert labour-market analyst. Extract the skills ..."},
+      {"role": "user",   "content": "JOB TITLE: Data Analyst\n\nJOB POSTING:\nWe need strong SQL ..."}
+    ],
+    "response_format": {"type": "json_schema", "json_schema": {"name": "job_skills", "strict": true, "schema": {"...": "..."}}},
+    "max_completion_tokens": 8000
+  }
+}
+```
+
+### 6.3 One output line, unfolded
+Azure returns a JSONL file with one line per request, **not necessarily in the same order**, which is why `custom_id` matters:
+
+```jsonc
+{
+  "custom_id": "LinkedIn|1001",
+  "response": {
+    "status_code": 200,
+    "body": {
+      "choices": [{
+        "message": {
+          "content": "{\"skills\": [{\"skill\": \"SQL\", \"level\": \"Advanced\", \"evidence_quote\": \"strong SQL\"}]}"
+        }                                // ↑ the model's answer: a JSON *string*, so json.loads() it
+      }],
+      "usage": {"prompt_tokens": 1450, "completion_tokens": 610}
+    }
+  },
+  "error": null                          // filled instead of "response" if this line failed
+}
+```
+
+### 6.4 The life of a batch job
+
+```mermaid
+sequenceDiagram
+    participant Y as Your script
+    participant A as Azure AI Foundry
+    Y->>A: 1. upload batch_in.jsonl (purpose = "batch")
+    Y->>A: 2. create batch job (input_file_id)
+    loop every few minutes
+        Y->>A: 3. status?
+        A-->>Y: validating → in_progress → completed
+    end
+    Y->>A: 4. download output_file_id
+    A-->>Y: batch_out.jsonl (one answer per line)
+    Note over Y: 5. match answers by custom_id, save to CSV / SQL
+```
+
+### 6.5 The code, end to end
+
+```python
+import json, time
+
+# 1) build the input file: one request per posting
+postings = [{"jobKey": "LinkedIn|1001", "title": "Data Analyst", "description": "We need strong SQL ..."}]
+with open("batch_in.jsonl", "w", encoding="utf-8") as f:
+    for p in postings:
+        body = {"model": "extractor-batch",
+                "messages": [{"role": "system", "content": "Extract the skills ..."},
+                             {"role": "user", "content": f"JOB TITLE: {p['title']}\n\nJOB POSTING:\n{p['description']}"}]}
+        f.write(json.dumps({"custom_id": p["jobKey"], "method": "POST",
+                            "url": "/chat/completions", "body": body}) + "\n")
+
+# 2) upload + start the job
+file = client.files.create(file=open("batch_in.jsonl", "rb"), purpose="batch")
+job = client.batches.create(input_file_id=file.id, endpoint="/chat/completions", completion_window="24h")
+
+# 3) wait (you can also close the notebook and check later with the job id)
+while (job := client.batches.retrieve(job.id)).status not in ("completed", "failed", "expired", "cancelled"):
+    print(job.status, job.request_counts); time.sleep(60)
+
+# 4) download and 5) match answers back to postings by custom_id
+results = {}
+for line in client.files.content(job.output_file_id).text.splitlines():
+    r = json.loads(line)
+    results[r["custom_id"]] = json.loads(r["response"]["body"]["choices"][0]["message"]["content"])
+print(results["LinkedIn|1001"])
+```
+
+The full version, with prompt, schema and file splitting, is in [`src/01_extract_skills.py`](../src/01_extract_skills.py). Synthetic files: [input line](../examples/batch_request.jsonl) · [parsed output](../examples/extraction_output.jsonl).
+
+### 6.6 Common problems
+| Symptom | Cause | Fix |
+|---|---|---|
+| Job fails at *validating* | Wrong deployment type, or `model` in the file ≠ deployment name | Deploy the model as **Global Batch** and use exactly that name |
+| *Token limit / quota exceeded* | File too large for your enqueued-token quota | Split into parts of a few hundred lines and submit them one after another |
+| Some lines missing in the output | Individual requests failed | Read the error file (`job.error_file_id`), then resubmit only the missing `custom_id`s |
+| `json.loads` error on the answer | No schema was used | Add `response_format` with `strict: true` (Step 5) |
+
+## Step 7: Partner models as judges
 Claude and DeepSeek deployments in Foundry have their own endpoints:
 - **DeepSeek** works through the same OpenAI SDK, pointed at its endpoint.
 - **Claude** can be called with a plain HTTP `POST` to `<endpoint>/v1/messages` (Anthropic Messages format), so no extra package is needed.
@@ -83,6 +201,7 @@ Claude and DeepSeek deployments in Foundry have their own endpoints:
 ### ✅ Key takeaways
 - Your code talks to a **deployment name**, not a model name.
 - Use Batch for anything large: about half the price and no rate-limit headaches.
+- A batch file is just **one request per line**; `custom_id` brings each answer back to its posting.
 - Test on 1 item, then 20, then everything.
 
 **Next chapter → [ESCO linking](04-esco-linking.md)**

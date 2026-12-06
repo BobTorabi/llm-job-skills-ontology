@@ -2,7 +2,7 @@
 
 # 🧭 LLM Job–Skill Ontology
 
-### From thousands of job postings to an industry-aware skills graph: a practical guide to using LLMs, distillation and QLoRA for skills intelligence
+### A fine-tuned Skill-Extraction Engine for job postings: built with teacher LLM labels, distillation and QLoRA, and evaluated against a general LLM and a static taxonomy
 
 [![License: MIT](https://img.shields.io/badge/code-MIT-156082.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-4E91F0.svg)](LICENSE-docs)
@@ -15,7 +15,7 @@
 
 ---
 
-> **What this is.** I built this as part of my PhD in IT Management. It is an end-to-end system that reads Data Science job postings, has a large LLM extract **skills + proficiency levels + evidence**, links them to the **ESCO** taxonomy, and organises them into an **industry-aware job–skill ontology**. It then **distils** the large model into a small open model (Llama-3.1-8B, QLoRA) that runs on a CPU server for free.
+> **What this is.** I built this as part of my PhD in IT Management. It is a **Skill-Extraction Engine**: a small, fine-tuned open model (Llama-3.1-8B, QLoRA) that reads a job posting and returns its **skills, proficiency levels, required/preferred status and verbatim evidence**. It runs locally, with no API cost. A large LLM labels the postings once as a *teacher*, and the engine learns from those labels. On Data Science roles, the engine **doubles the F1 of a general LLM** and far exceeds a static taxonomy (ESCO, used here only as a starting point and baseline). Its outputs are aggregated into an industry-aware skills graph.
 >
 > **What this is not.** This is not a dump of thousands of lines of thesis code. It is the **story and the recipe**: the design decisions, the prompts, condensed code for each stage, and synthetic examples you can learn from and reuse.
 
@@ -27,7 +27,7 @@
 |---|---|
 | **An ML / NLP engineer** | A production-style **LLM extraction pipeline** with strict JSON schemas, evidence grounding, the Batch API, and a **teacher → student distillation** to an 8B model on a free GPU |
 | **A researcher** | A **6-layer evaluation design with no human raters**: a public benchmark, calibrated LLM judges, position-swapped pairwise judging, and validity tests |
-| **An HR-tech / people-analytics person** | A way to turn raw postings into a **skills graph per role × industry**, anchored to ESCO and able to surface **emerging skills** |
+| **An HR-tech / people-analytics person** | A way to turn raw postings into a **skills graph per role × industry**, able to surface **emerging skills** that static taxonomies miss |
 | **New to Azure AI Foundry** | A [step-by-step guide](docs/03-azure-ai-foundry.md) to deploy a model on **ai.azure.com** and call it from Python, including Batch jobs and cost control |
 
 ## 🗺️ The journey, step by step
