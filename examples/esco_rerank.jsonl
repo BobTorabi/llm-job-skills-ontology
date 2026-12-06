@@ -1,0 +1,4 @@
+{"skill": "power bi", "candidates": ["use Microsoft Power BI", "business intelligence", "create data visualisations", "use spreadsheets software", "Microsoft Access"], "choice": 1, "relation": "exact"}
+{"skill": "stakeholder management", "candidates": ["build business relationships", "manage stakeholder relationships", "liaise with managers", "negotiate with stakeholders", "project management"], "choice": 2, "relation": "exact"}
+{"skill": "dbt", "candidates": ["SQL", "use databases", "data models", "ETL tools", "manage data"], "choice": 4, "relation": "broader"}
+{"skill": "retrieval-augmented generation", "candidates": ["information retrieval", "natural language processing", "machine learning", "search engines", "artificial neural networks"], "choice": 0, "relation": "none"}

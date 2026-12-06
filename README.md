@@ -1,0 +1,106 @@
+<div align="center">
+
+# 🧭 LLM Job–Skill Ontology
+
+### From thousands of job postings to an industry-aware skills graph: a practical guide to using LLMs, distillation and QLoRA for skills intelligence
+
+[![License: MIT](https://img.shields.io/badge/code-MIT-156082.svg)](LICENSE)
+[![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-4E91F0.svg)](LICENSE-docs)
+![Python](https://img.shields.io/badge/python-3.11-1F1F1F.svg)
+![Azure AI Foundry](https://img.shields.io/badge/Azure-AI%20Foundry-0078D4.svg)
+![Llama 3.1 8B](https://img.shields.io/badge/student-Llama--3.1--8B%20QLoRA-E97132.svg)
+![ESCO](https://img.shields.io/badge/taxonomy-ESCO%20v1.2-8E5CD9.svg)
+
+</div>
+
+---
+
+> **What this is.** I built this as part of my PhD in IT Management. It is an end-to-end system that reads Data Science job postings, has a large LLM extract **skills + proficiency levels + evidence**, links them to the **ESCO** taxonomy, and organises them into an **industry-aware job–skill ontology**. It then **distils** the large model into a small open model (Llama-3.1-8B, QLoRA) that runs on a CPU server for free.
+>
+> **What this is not.** This is not a dump of thousands of lines of thesis code. It is the **story and the recipe**: the design decisions, the prompts, condensed code for each stage, and synthetic examples you can learn from and reuse.
+
+<p align="center"><img src="assets/pipeline.png" width="100%" alt="End-to-end pipeline"></p>
+
+## ✨ Why this might interest you
+
+| If you are… | You will find… |
+|---|---|
+| **An ML / NLP engineer** | A production-style **LLM extraction pipeline** with strict JSON schemas, evidence grounding, the Batch API, and a **teacher → student distillation** to an 8B model on a free GPU |
+| **A researcher** | A **6-layer evaluation design with no human raters**: a public benchmark, calibrated LLM judges, position-swapped pairwise judging, and validity tests |
+| **An HR-tech / people-analytics person** | A way to turn raw postings into a **skills graph per role × industry**, anchored to ESCO and able to surface **emerging skills** |
+| **New to Azure AI Foundry** | A [step-by-step guide](docs/03-azure-ai-foundry.md) to deploy a model on **ai.azure.com** and call it from Python, including Batch jobs and cost control |
+
+## 🗺️ The journey, step by step
+
+| # | Stage | The key idea | Read |
+|---|---|---|---|
+| 1 | **Data preparation** | 3 job boards × 4 countries → one clean table; no row deleted, every removal logged | [docs/01](docs/01-data-preparation.md) |
+| 2 | **LLM skill extraction** | Prompt + strict JSON schema + verbatim evidence quote; 2 pilot rounds before the full Batch run | [docs/02](docs/02-llm-skill-extraction.md) |
+| ☁️ | **Azure AI Foundry guide** | From `ai.azure.com` to a working Python call in about 15 minutes | [docs/03](docs/03-azure-ai-foundry.md) |
+| 3 | **ESCO linking** | Embeddings find 5 candidates; a cheap LLM picks *exact / close / broader / none* | [docs/04](docs/04-esco-linking.md) |
+| 4 | **Evaluation without humans** | Validate the instruments on human gold first, then use them on your own data | [docs/05](docs/05-evaluation-without-humans.md) |
+| 5 | **Distillation + QLoRA + Ollama** | One paid labelling run → a local 8B model with no further API cost | [docs/06](docs/06-distillation-qlora-ollama.md) |
+| 6 | **Industry-aware ontology** | Role → skill and role × industry → skill edges, tested with a permutation test | [docs/07](docs/07-ontology.md) |
+| 💡 | **Lessons learned** | What I would do the same way and what I would change | [docs/08](docs/08-lessons-learned.md) |
+
+## 🧱 Tech stack
+
+`Python` · `pandas` · `SQL Server` · `OpenAI SDK on Azure AI Foundry` (GPT-5.4-mini as teacher, Batch API, embeddings) · `Claude Sonnet 5` + `DeepSeek-V4-Pro` as judges · `Unsloth` + `TRL` (QLoRA) · `Kaggle T4 GPU` · `llama.cpp / GGUF` · `Ollama` · `networkx` / `GraphML` (Gephi) · `ESCO v1.2`
+
+## 📂 Repository map
+
+```
+├── docs/                 # the step-by-step guide (start here)
+├── src/                  # condensed, commented code for each stage
+│   ├── prompts.py            # extraction prompt + JSON schema + grounding check
+│   ├── extract.py            # pilot calls + Azure Batch API
+│   ├── esco_link.py          # embedding retrieval + LLM re-ranking
+│   ├── build_dataset.py      # teacher labels → chat JSONL (company split, context dropout)
+│   ├── train_qlora.py        # Unsloth QLoRA on Llama-3.1-8B (Kaggle)
+│   ├── judge_pairwise.py     # blind A/B judging with position swap
+│   └── build_ontology.py     # role / industry / skill graph + permutation test
+├── sql/data_prep.sql     # cleaning + de-duplication in plain SQL
+├── examples/             # SYNTHETIC JSONL/CSV samples showing every data format
+├── deploy/Modelfile      # Ollama recipe for the fine-tuned GGUF
+└── assets/               # figures
+```
+
+## 🚀 Quick start (5 minutes, using the synthetic samples)
+
+```bash
+git clone https://github.com/BobTorabi/llm-job-skills-ontology.git
+cd llm-job-skills-ontology
+pip install -r requirements.txt
+cp .env.example .env          # add your Azure AI Foundry endpoint + key
+
+# 1) extract skills from the 3 synthetic postings (3 small API calls)
+python src/extract.py --input examples/sample_postings.jsonl --out out/skills.jsonl
+
+# 2) build a small ontology graph from the synthetic extraction output (no API)
+python src/build_ontology.py --skills examples/extraction_output.jsonl
+```
+
+> 💡 No Azure account? You can still read every input and output format in [`examples/`](examples/).
+
+## 🔒 About the data and the results
+
+- **No real postings are shared.** The original scraped postings cannot be redistributed under the job boards' terms of use, so every example in this repo is **synthetic**: realistic, but written for this repo.
+- **Final numbers are not in this repo yet.** The thesis is under review, so this version shares the **method and architecture**. Benchmark scores, ontology size and the full ontology will be added after publication. ⭐ **Star / watch** the repo to get the update.
+
+## 🎓 Academic context
+
+This repo comes from my PhD research on **Skills Intelligence**, which follows the **Design Science Research** methodology (Peffers et al., 2007; Hevner et al., 2004). The research question in short: *how can a job–skill ontology be built from labour-market data with machine learning, and kept up to date?*
+
+If you use ideas or code from this repo, please cite it (see [`CITATION.cff`](CITATION.cff)).
+
+## 👤 Author
+
+**Bob (Babak) Boutorabi**: PhD candidate in IT Management, working on skills intelligence, LLM applications and data products.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-bob--boutorabi-0A66C2?logo=linkedin)](https://www.linkedin.com/in/bob-boutorabi/)
+
+If this repo gave you an idea, I'd love to hear about it. Open an issue, start a discussion or message me on LinkedIn. **A ⭐ helps other people find it.**
+
+## 📜 License
+
+Code: [MIT](LICENSE) · Documentation and figures: [CC BY 4.0](LICENSE-docs)

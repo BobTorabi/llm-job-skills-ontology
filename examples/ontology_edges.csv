@@ -1,0 +1,9 @@
+source,target,type,share,mean_level,pct_required
+Data Engineer,python,REQUIRES,0.78,2.9,0.95
+Data Engineer,apache spark,REQUIRES,0.52,2.4,0.81
+Data Analyst,power bi,REQUIRES,0.61,2.1,0.88
+Data Analyst,communication,REQUIRES,0.57,2.0,0.97
+Financial Services & Insurance,gdpr,REQUIRES_IN_INDUSTRY,0.21,2.1,0.4
+python,http://data.europa.eu/esco/skill/EXAMPLE-python,ESCO_EXACT,,,
+dbt,http://data.europa.eu/esco/skill/EXAMPLE-etl-tools,ESCO_BROADER,,,
+python,Information and communication technologies,IN_GROUP,,,

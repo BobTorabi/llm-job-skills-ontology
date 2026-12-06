@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use ideas or code from this repository, please cite it as below."
+title: "LLM Job-Skill Ontology: LLM extraction, distillation and an industry-aware skills graph"
+authors:
+  - family-names: Boutorabi
+    given-names: Babak
+    alias: Bob Boutorabi
+type: software
+license: MIT
+repository-code: "https://github.com/BobTorabi/llm-job-skills-ontology"
+url: "https://www.linkedin.com/in/bob-boutorabi/"
+keywords: [skills intelligence, job postings, LLM, ontology, ESCO, QLoRA, distillation, Azure AI Foundry]
+date-released: 2026-12-06

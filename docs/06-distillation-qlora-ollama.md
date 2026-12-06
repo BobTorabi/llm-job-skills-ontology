@@ -1,0 +1,56 @@
+# 5 · Distillation: a free local model that does the teacher's job
+
+[← Evaluation](05-evaluation-without-humans.md) · Next: [Ontology →](07-ontology.md)
+
+## The idea
+Paying a large API model every time new postings arrive does not scale, and it sends data to a third party. So the large model is used **once, as a teacher**, and its grounded labels train a **small open student**: Llama-3.1-8B-Instruct with QLoRA, on a **free Kaggle T4 GPU**. The student is then quantised and served by **Ollama on an ordinary CPU server**.
+
+```mermaid
+flowchart LR
+    T[Teacher LLM<br/>labels once]:::h --> L[Grounded labels] --> D[Chat JSONL<br/>train / val / test]
+    D --> Q[QLoRA<br/>Kaggle T4, free]
+    Q --> A[LoRA adapter]:::c --> G[Merge + GGUF q4_k_m] --> O[(Ollama on CPU<br/>no API cost)]:::db
+    classDef h fill:#4E91F0,color:#fff,stroke:#4E91F0;
+    classDef c fill:#156082,color:#fff,stroke:#156082;
+    classDef db fill:#C097F8,stroke:#8E5CD9;
+```
+
+## Building the dataset: four details that matter
+| Detail | Why |
+|---|---|
+| Keep only **grounded** teacher labels | The student should not learn the teacher's hallucinations. |
+| **Split by company** (80 / 10 / 10) | The same company reuses boilerplate across ads. A random split would leak it into the test set. |
+| **Context dropout**: hide seniority and industry in 30% of training examples | The model learns to use context when it is given and to cope when it is not. An ablation later measures the effect. |
+| Order skills by **position of the evidence in the text** and keep quotes **≤ 12 words** | The target becomes predictable and short, which means fewer tokens and less to memorise. |
+
+One training example (synthetic) is in [`examples/train_example.jsonl`](../examples/train_example.jsonl). It is ordinary chat format that Unsloth/TRL reads directly:
+
+```json
+{"messages": [
+  {"role": "system", "content": "You are an expert in Data Science job analysis… Answer only with JSON."},
+  {"role": "user", "content": "Title: Data Engineer\nSeniority: Mid\nIndustry: Retail\nCountry: Canada\n\nPosting:\n…"},
+  {"role": "assistant", "content": "{\"skills\": [{\"skill\": \"python\", \"type\": \"tool\", …}]}"}]}
+```
+
+## Training recipe (fits a 16 GB T4)
+| Setting | Value |
+|---|---|
+| Base | `unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit` |
+| LoRA | r = 16, α = 16, all attention + MLP projections |
+| Sequence length | 4096 (the ~5% longer examples are dropped, so no answer is cut) |
+| Batch | 1 × grad. accumulation 8 |
+| LR / schedule | 2e-4, linear, 20 warm-up steps, AdamW 8-bit |
+| Epochs | 1 (one round only: cheaper, and enough for a format-plus-domain task) |
+| Loss | **on the assistant answer only** (`train_on_responses_only`) |
+
+Tip: run `MAX_STEPS = 30` first to measure minutes per step and estimate the full epoch. Kaggle sessions time out, so save checkpoints and use `resume_from_checkpoint=True`.
+
+Code: [`src/train_qlora.py`](../src/train_qlora.py)
+
+## Serving it locally
+1. Load the base model + adapter and run `save_pretrained_gguf(..., quantization_method="q4_k_m")`. The result is about 5 GB.
+2. Write a [`Modelfile`](../deploy/Modelfile) with the Llama-3.1 chat template, the **same system prompt as in training**, `temperature 0` and a large `num_ctx`.
+3. `ollama create skills-extractor -f Modelfile`, then call `http://localhost:11434/api/chat` with `"format": "json"`.
+
+## How the student is evaluated
+On the held-out test companies, three systems are compared against the teacher labels: the **fine-tuned student**, the **base Llama** with the same prompt, and the static **ESCO occupation profile**. Metrics are micro P / R / F1, level accuracy, valid-JSON rate and grounding rate, with a paired **Wilcoxon** test on per-posting F1. Blind pairwise judges give a second check that does not use the teacher (see [Evaluation](05-evaluation-without-humans.md)).

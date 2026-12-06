@@ -1,0 +1,5 @@
+{"judge": "judge-claude", "jobKey": "Synthetic|0001", "pass": 1, "ft_is_A": true, "winner_pos": "A", "winner_model": "finetuned", "reason": "A covers Spark, Airflow and dbt with correct levels; B invents 'Tableau'."}
+{"judge": "judge-claude", "jobKey": "Synthetic|0001", "pass": 2, "ft_is_A": false, "winner_pos": "B", "winner_model": "finetuned", "reason": "B is complete and grounded; A misses the mentoring requirement."}
+{"judge": "judge-deepseek", "jobKey": "Synthetic|0003", "pass": 1, "ft_is_A": false, "winner_pos": "A", "winner_model": "base", "reason": "A lists more skills."}
+{"judge": "judge-deepseek", "jobKey": "Synthetic|0003", "pass": 2, "ft_is_A": true, "winner_pos": "A", "winner_model": "finetuned", "reason": "A has valid JSON and verbatim evidence."}
+{"_comment": "Synthetic|0001 -> finetuned wins (both passes agree); Synthetic|0003 -> tie (passes disagree = position bias)"}

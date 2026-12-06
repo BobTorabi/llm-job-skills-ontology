@@ -1,0 +1,7 @@
+.env
+out/
+__pycache__/
+*.npy
+*.gguf
+.ipynb_checkpoints/
+.vscode/

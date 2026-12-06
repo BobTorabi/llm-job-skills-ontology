@@ -1,0 +1,21 @@
+# Ollama recipe for the fine-tuned student model (GGUF exported with Unsloth, q4_k_m)
+#   ollama create skills-extractor -f Modelfile
+#   curl http://localhost:11434/api/chat -d '{"model":"skills-extractor","format":"json","stream":false,
+#        "messages":[{"role":"user","content":"Title: ...\nSeniority: ...\nIndustry: ...\nCountry: ...\n\nPosting:\n..."}]}'
+FROM ./skills-extractor-q4_k_m.gguf
+
+TEMPLATE """<|begin_of_text|>{{ if .System }}<|start_header_id|>system<|end_header_id|>
+
+{{ .System }}<|eot_id|>{{ end }}{{ range .Messages }}<|start_header_id|>{{ .Role }}<|end_header_id|>
+
+{{ .Content }}<|eot_id|>{{ end }}<|start_header_id|>assistant<|end_header_id|>
+
+"""
+
+# Same system prompt as in training - the model was fine-tuned on exactly this text
+SYSTEM """You are an expert in Data Science job analysis. Read the job posting and list ALL skills it requires. For each skill give: skill (short canonical name, lower case), type (hard, tool, knowledge or soft), level (Basic, Intermediate, Advanced or Expert), requirement (required or preferred) and evidence (a short exact quote from the posting). Answer only with JSON: {"skills": [...]}."""
+
+PARAMETER temperature 0        # deterministic: same posting -> same answer
+PARAMETER num_ctx 8192         # long posting + JSON answer
+PARAMETER num_predict 3000
+PARAMETER stop "<|eot_id|>"

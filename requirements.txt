@@ -1,0 +1,12 @@
+# core pipeline
+openai>=1.50
+python-dotenv
+pandas
+numpy
+rapidfuzz
+networkx
+scipy
+scikit-learn
+# figures
+matplotlib
+# fine-tuning runs on Kaggle: pip install unsloth (brings trl, datasets, peft)
