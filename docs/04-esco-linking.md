@@ -1,6 +1,6 @@
 # Chapter 4 · ESCO linking: embeddings propose, an LLM decides
 
-[← Azure AI Foundry guide](03-azure-ai-foundry.md) · Chapter 4 of 8 · [Home](../README.md)
+[← Azure AI Foundry guide](03-azure-ai-foundry.md) · Chapter 4 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - why embeddings alone are not enough to link skills to a taxonomy

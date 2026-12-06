@@ -1,6 +1,6 @@
 # Chapter 3 · Azure AI Foundry: from zero to a working Python call
 
-[← LLM skill extraction](02-llm-skill-extraction.md) · Chapter 3 of 8 · [Home](../README.md)
+[← LLM skill extraction](02-llm-skill-extraction.md) · Chapter 3 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - how to create a project and deploy a model on ai.azure.com

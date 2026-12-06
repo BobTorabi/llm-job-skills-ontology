@@ -1,6 +1,6 @@
 # Chapter 7 · Evaluation without human raters
 
-[← Distillation + QLoRA + Ollama](06-distillation-qlora-ollama.md) · Chapter 7 of 8 · [Home](../README.md)
+[← Distillation + QLoRA + Ollama](06-distillation-qlora-ollama.md) · Chapter 7 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - how to evaluate an LLM system when you cannot hire human annotators
@@ -49,7 +49,7 @@ flowchart LR
 
 Report the **win rate with a 95% CI**, a **sign test**, and **κ between the two judges**. Code: [`src/06_judge_pairwise.py`](../src/06_judge_pairwise.py) · sample output: [`examples/judge_verdicts.jsonl`](../examples/judge_verdicts.jsonl)
 
-> 📌 Scores will be added after the thesis is published.
+> 📊 All scores are in [Chapter 9 · Results](09-results.md).
 
 ---
 

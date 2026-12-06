@@ -1,6 +1,6 @@
 # Chapter 6 · Distillation: a free local model that does the teacher's job
 
-[← Industry-aware ontology](05-ontology.md) · Chapter 6 of 8 · [Home](../README.md)
+[← Industry-aware ontology](05-ontology.md) · Chapter 6 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - what knowledge distillation is and why it saves money

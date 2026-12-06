@@ -1,6 +1,6 @@
 # Chapter 1 · Data preparation: from raw scrapes to one clean table
 
-[← README](../README.md) · Chapter 1 of 8 · [Home](../README.md)
+[← README](../README.md) · Chapter 1 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - how to merge several job boards into one clean, traceable table

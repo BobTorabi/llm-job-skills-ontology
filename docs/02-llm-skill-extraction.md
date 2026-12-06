@@ -1,6 +1,6 @@
 # Chapter 2 · LLM skill extraction: prompt + schema + evidence
 
-[← Data preparation](01-data-preparation.md) · Chapter 2 of 8 · [Home](../README.md)
+[← Data preparation](01-data-preparation.md) · Chapter 2 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - how to write an extraction prompt that gives consistent, structured answers

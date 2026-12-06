@@ -1,6 +1,6 @@
 # Chapter 5 · An industry-aware job–skill ontology
 
-[← ESCO linking](04-esco-linking.md) · Chapter 5 of 8 · [Home](../README.md)
+[← ESCO linking](04-esco-linking.md) · Chapter 5 of 9 · [Home](../README.md)
 
 > 🎯 **In this chapter you will learn**
 > - how skill mentions become a property graph

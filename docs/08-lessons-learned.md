@@ -1,6 +1,6 @@
 # Chapter 8 · Lessons learned
 
-[← Evaluation without humans](07-evaluation-without-humans.md) · Chapter 8 of 8 · [Home](../README.md)
+[← Evaluation without humans](07-evaluation-without-humans.md) · Chapter 8 of 9 · [Home](../README.md)
 
 Ten things I would tell anyone starting a similar project:
 
@@ -30,4 +30,4 @@ Have an idea or a question? Open an issue or reach out on [LinkedIn](https://www
 
 ---
 
-**🏁 You reached the end. [Back to the README](../README.md), and if this was useful, give the repo a ⭐**
+**Next chapter → [Results](09-results.md)**

@@ -42,6 +42,7 @@
 | 5 | **Distillation + QLoRA + Ollama** | One paid labelling run → a local 8B model with no further API cost | [docs/06](docs/06-distillation-qlora-ollama.md) |
 | 6 | **Evaluation without humans** | Validate the instruments on human gold first, then use them on your own data | [docs/07](docs/07-evaluation-without-humans.md) |
 | 💡 | **Lessons learned** | What I would do the same way and what I would change | [docs/08](docs/08-lessons-learned.md) |
+| 📊 | **Results** | F1 explained, model vs base vs ESCO, ontology size, judge verdicts | [docs/09](docs/09-results.md) |
 
 ## 🧱 Tech stack
 
@@ -50,7 +51,7 @@
 ## 📂 Repository map
 
 ```
-├── docs/                 # 8 chapters: the step-by-step guide (start here)
+├── docs/                 # 9 chapters: the step-by-step guide (start here)
 ├── sql/                  # step 0: table schema + cleaning / de-duplication
 │   ├── 00_schema.sql
 │   └── 01_data_prep.sql
@@ -87,7 +88,7 @@ python src/03_build_ontology.py --skills examples/extraction_output.jsonl
 ## 🔒 About the data and the results
 
 - **No real postings are shared.** The original scraped postings cannot be redistributed under the job boards' terms of use, so every example in this repo is **synthetic**: realistic, but written for this repo.
-- **Final numbers are not in this repo yet.** The thesis is under review, so this version shares the **method and architecture**. Benchmark scores, ontology size and the full ontology will be added after publication. ⭐ **Star / watch** the repo to get the update.
+- **Results are public.** Scores, the ontology's size and the judges' verdicts are explained step by step in [Chapter 9 · Results](docs/09-results.md).
 
 ## 🎓 Academic context
 
