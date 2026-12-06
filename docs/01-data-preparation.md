@@ -1,6 +1,11 @@
-# 1 · Data preparation: from raw scrapes to one clean table
+# Chapter 1 · Data preparation: from raw scrapes to one clean table
 
-[← Back to README](../README.md) · Next: [LLM skill extraction →](02-llm-skill-extraction.md)
+[← README](../README.md) · Chapter 1 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - how to merge several job boards into one clean, traceable table
+> - why you should log removals instead of deleting rows
+> - how a simple hash finds the same ad posted on different sites
 
 ## The goal
 Turn job postings scraped from **Indeed, Glassdoor and LinkedIn** in **Australia, Canada, the UK and the US** into a single analytical table with one clean row per real job ad. The scope is **5 data roles**: Data Scientist, Data Analyst, Data Engineer, ML Engineer and BI Analyst.
@@ -17,14 +22,14 @@ flowchart TD
     F --> G[Normalise seniority + company sector]
     G --> H[(dbo.Jobs_Final)]:::core
     B & C & D & F -. logged .-> X[Excluded table<br/>rowKey, reason]:::out
-    classDef inp fill:#DFEBFC,stroke:#4E91F0;
+    classDef inp fill:#DFEBFC,stroke:#4E91F0,color:#1F1F1F;
     classDef core fill:#156082,stroke:#156082,color:#fff;
-    classDef out fill:#FBE3D6,stroke:#E97132;
+    classDef out fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
 ```
 
 ## Five decisions worth copying
 
-1. **Never delete; log instead.** Every removed row goes to `Excluded(rowKey, reason)`. One `GROUP BY reason` then gives you the *removal funnel* table that reviewers always ask for. → [`sql/data_prep.sql`](../sql/data_prep.sql)
+1. **Never delete; log instead.** Every removed row goes to `Excluded(rowKey, reason)`. One `GROUP BY reason` then gives you the *removal funnel* table that reviewers always ask for. → [`sql/01_data_prep.sql`](../sql/01_data_prep.sql)
 2. **Detect cross-platform duplicates with a hash.** The same ad often appears on LinkedIn *and* Indeed. Hashing `lower(title) | lower(description)` catches it in one pass. A side benefit: the hash shows how much the platforms overlap.
 3. **Map roles from the title, not the description.** Descriptions are full of boilerplate. On a sample, description keywords gave the wrong role for about half the ads. Ordered regex rules on the normalised title work well:
 
@@ -53,3 +58,12 @@ flowchart TD
 | `country` | `United Kingdom` |
 
 See [`examples/sample_postings.jsonl`](../examples/sample_postings.jsonl) for synthetic rows.
+
+---
+
+### ✅ Key takeaways
+- Clean data is mostly a matter of **traceability**: every number should lead back to a table.
+- Title-based rules beat description keywords for role mapping.
+- Run it yourself: `sql/00_schema.sql` then `sql/01_data_prep.sql`.
+
+**Next chapter → [LLM skill extraction](02-llm-skill-extraction.md)**

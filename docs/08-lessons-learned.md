@@ -1,6 +1,6 @@
-# 💡 Lessons learned
+# Chapter 8 · Lessons learned
 
-[← Ontology](07-ontology.md) · [Back to README](../README.md)
+[← Evaluation without humans](07-evaluation-without-humans.md) · Chapter 8 of 8 · [Home](../README.md)
 
 Ten things I would tell anyone starting a similar project:
 
@@ -27,3 +27,7 @@ Ten things I would tell anyone starting a similar project:
 - Replace the teacher with an **ensemble of teachers** and distil their agreement.
 
 Have an idea or a question? Open an issue or reach out on [LinkedIn](https://www.linkedin.com/in/bob-boutorabi/).
+
+---
+
+**🏁 You reached the end. [Back to the README](../README.md), and if this was useful, give the repo a ⭐**

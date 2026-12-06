@@ -1,6 +1,11 @@
-# 3 · ESCO linking: embeddings propose, an LLM decides
+# Chapter 4 · ESCO linking: embeddings propose, an LLM decides
 
-[← Azure AI Foundry](03-azure-ai-foundry.md) · Next: [Evaluation without humans →](05-evaluation-without-humans.md)
+[← Azure AI Foundry guide](03-azure-ai-foundry.md) · Chapter 4 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - why embeddings alone are not enough to link skills to a taxonomy
+> - the retrieve-then-rerank pattern
+> - why an unlinked skill can be valuable information
 
 ## The problem
 The LLM writes skills the way postings do: *"power bi"*, *"stakeholder mgmt"*, *"data modelling"*. **ESCO** (the EU's multilingual skills taxonomy) writes them as concepts with verb phrases: *"use Microsoft Power BI"*, *"manage stakeholder relationships"*. Linking the two gives every skill a stable URI, a definition and a place in a hierarchy.
@@ -18,9 +23,9 @@ flowchart LR
     Q -- exact / close / broader --> Y[Linked to ESCO URI]:::ok
     Q -- none --> NEW[New skill<br/>candidate emerging skill]:::new
     classDef core fill:#156082,color:#fff,stroke:#156082;
-    classDef db fill:#C097F8,stroke:#8E5CD9;
-    classDef ok fill:#D7F6F3,stroke:#156082;
-    classDef new fill:#FBE3D6,stroke:#E97132;
+    classDef db fill:#C097F8,stroke:#8E5CD9,color:#1F1F1F;
+    classDef ok fill:#D7F6F3,stroke:#156082,color:#1F1F1F;
+    classDef new fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
 ```
 
 ### Why embeddings alone were not enough
@@ -42,4 +47,13 @@ Skill frequencies have a long tail. The LLM re-ranks only skills above a **minim
 ### "none" is a feature, not a failure
 A skill with no ESCO equivalent (a new tool, a recent technique) is exactly what a *dynamic* ontology should surface. These skills form the **"new"** group in the ontology.
 
-Code: [`src/esco_link.py`](../src/esco_link.py)
+Code: [`src/02_link_esco.py`](../src/02_link_esco.py)
+
+---
+
+### ✅ Key takeaways
+- Embeddings give **recall**, a small LLM gives **precision**.
+- Spend LLM calls on frequent skills; the long tail is cheap to handle.
+- Run it yourself: `python src/02_link_esco.py`.
+
+**Next chapter → [Industry-aware ontology](05-ontology.md)**

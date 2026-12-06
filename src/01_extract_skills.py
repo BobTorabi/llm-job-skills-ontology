@@ -1,8 +1,8 @@
 """Skill extraction: direct calls for a pilot, or Azure Batch API files for the full run.
 
 PURPOSE
-  pilot :  python src/extract.py --input examples/sample_postings.jsonl --out out/skills.jsonl
-  batch :  python src/extract.py --input postings.jsonl --make-batch out/batch      (writes JSONL parts to upload)
+  pilot :  python src/01_extract_skills.py --input examples/sample_postings.jsonl --out out/skills.jsonl
+  batch :  python src/01_extract_skills.py --input postings.jsonl --make-batch out/batch      (writes JSONL parts to upload)
 Each result line = {"jobKey", "model", "prompt_version", "skills": [...]} + grounding status per skill.
 Results are appended and cached: re-running skips postings already done (a crash costs nothing).
 """

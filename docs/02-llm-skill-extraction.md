@@ -1,6 +1,11 @@
-# 2 · LLM skill extraction: prompt + schema + evidence
+# Chapter 2 · LLM skill extraction: prompt + schema + evidence
 
-[← Data preparation](01-data-preparation.md) · Next: [Azure AI Foundry guide →](03-azure-ai-foundry.md)
+[← Data preparation](01-data-preparation.md) · Chapter 2 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - how to write an extraction prompt that gives consistent, structured answers
+> - how strict JSON schemas remove parsing work
+> - how evidence quotes make hallucinations measurable
 
 ## Why an LLM and not NER/BERT?
 The original research proposal planned a classic NER + BERT pipeline. An LLM with a strict output schema gives four things in **one** call: the skill, its **type**, its **proficiency level**, and whether it is **required or preferred**. It also needs no annotated training corpus. The cost was a few dollars with the Batch API.
@@ -16,8 +21,8 @@ flowchart LR
     G -- exact / fuzzy ≥ 90 --> O[Grounded skill]:::ok
     G -- no --> X[Flagged · excluded<br/>from training]:::bad
     classDef core fill:#156082,color:#fff,stroke:#156082;
-    classDef ok fill:#D7F6F3,stroke:#156082;
-    classDef bad fill:#FBE3D6,stroke:#E97132;
+    classDef ok fill:#D7F6F3,stroke:#156082,color:#1F1F1F;
+    classDef bad fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
 ```
 
 ### 1. The prompt defines a small, explicit vocabulary
@@ -63,3 +68,12 @@ One line of a Batch input file (synthetic) is in [`examples/batch_request.jsonl`
 - **Cache + resume**: append each result to a JSONL file and skip `jobKey`s already done. A crash then costs nothing.
 - **Version everything**: each row carries `model` and `prompt_version`.
 - **Split files**: Batch input split into parts of a few hundred to a thousand lines stays under the token-quota limits.
+
+---
+
+### ✅ Key takeaways
+- Prompt + schema + evidence = output you can **trust and measure**.
+- Pilot on a small sample, read every output, then scale with the Batch API.
+- Run it yourself: `python src/01_extract_skills.py --input examples/sample_postings.jsonl`.
+
+**Next chapter → [Azure AI Foundry guide](03-azure-ai-foundry.md)**

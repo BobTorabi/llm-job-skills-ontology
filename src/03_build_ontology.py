@@ -3,7 +3,7 @@
 PURPOSE: aggregate (posting -> skill) facts into Role -> Skill and Role x Industry -> Skill edges,
 test whether industries really differ (permutation test), and write CSV + GraphML (opens in Gephi).
 
-Try it offline:  python src/build_ontology.py --skills examples/extraction_output.jsonl
+Try it offline:  python src/03_build_ontology.py --skills examples/extraction_output.jsonl
 (the synthetic file is tiny, so thresholds are lowered with --min-postings 1 by default here)
 """
 import argparse

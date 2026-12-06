@@ -1,6 +1,11 @@
-# 6 · An industry-aware job–skill ontology
+# Chapter 5 · An industry-aware job–skill ontology
 
-[← Distillation](06-distillation-qlora-ollama.md) · Next: [Lessons learned →](08-lessons-learned.md)
+[← ESCO linking](04-esco-linking.md) · Chapter 5 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - how skill mentions become a property graph
+> - how to test statistically whether industries really need different skills
+> - how to export the result for Gephi or Neo4j
 
 ## From skill mentions to a graph
 Every grounded mention is a fact: *posting X (role, industry, seniority) requires skill Y at level L, required or preferred*. Aggregating these facts gives a **property graph**:
@@ -12,10 +17,10 @@ graph LR
     R -. "role × industry cell" .- I
     S -- IN_GROUP --> G([Skill group<br/>ESCO level 1])
     S -- "ESCO_EXACT / CLOSE / BROADER" --> E([ESCO concept URI]):::e
-    classDef r fill:#DFEBFC,stroke:#4E91F0;
-    classDef i fill:#FBE3D6,stroke:#E97132;
+    classDef r fill:#DFEBFC,stroke:#4E91F0,color:#1F1F1F;
+    classDef i fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
     classDef s fill:#156082,color:#fff,stroke:#156082;
-    classDef e fill:#C097F8,stroke:#8E5CD9;
+    classDef e fill:#C097F8,stroke:#8E5CD9,color:#1F1F1F;
 ```
 
 | Edge property | Meaning |
@@ -42,4 +47,13 @@ For each role, compare the ESCO occupation's skill list (*before*) with the onto
 - `ontology.graphml`, which opens directly in **Gephi** or loads into **Neo4j**
 - SQL tables `Onto_RoleSkill` and `Onto_RoleIndustrySkill` for the prototype application
 
-Code: [`src/build_ontology.py`](../src/build_ontology.py)
+Code: [`src/03_build_ontology.py`](../src/03_build_ontology.py)
+
+---
+
+### ✅ Key takeaways
+- An ontology here is just **well-aggregated facts with clear thresholds**.
+- Claim "industry-aware" only after a permutation test supports it.
+- Run it yourself: `python src/03_build_ontology.py --skills examples/extraction_output.jsonl`.
+
+**Next chapter → [Distillation + QLoRA + Ollama](06-distillation-qlora-ollama.md)**

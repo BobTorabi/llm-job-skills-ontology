@@ -2,7 +2,7 @@
    Principle: rows are never deleted. Every removal is logged in dbo.Excluded with a reason,
    so the removal funnel for the thesis is a single GROUP BY.                               */
 
-CREATE TABLE dbo.Excluded (rowKey NVARCHAR(200) PRIMARY KEY, reason VARCHAR(40));
+-- Tables are created in 00_schema.sql
 
 -- 1) Standardise categorical fields
 UPDATE dbo.Jobs_Work SET

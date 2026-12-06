@@ -1,6 +1,11 @@
-# ☁️ Azure AI Foundry: from zero to a working Python call
+# Chapter 3 · Azure AI Foundry: from zero to a working Python call
 
-[← LLM skill extraction](02-llm-skill-extraction.md) · Next: [ESCO linking →](04-esco-linking.md)
+[← LLM skill extraction](02-llm-skill-extraction.md) · Chapter 3 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - how to create a project and deploy a model on ai.azure.com
+> - how to call it from Python with the standard OpenAI SDK
+> - how to run cheap Batch jobs and keep costs under control
 
 This project's teacher model, embedding model and LLM judges all ran on **Azure AI Foundry** (`ai.azure.com`). This page is the short guide I wish I had on day one.
 
@@ -12,7 +17,7 @@ flowchart LR
     D --> E[Endpoint + key<br/>→ .env]:::core --> F[Python<br/>OpenAI SDK]
     D -.-> G[Quota + cost<br/>monitoring]:::warn
     classDef core fill:#156082,color:#fff,stroke:#156082;
-    classDef warn fill:#FBE3D6,stroke:#E97132;
+    classDef warn fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
 ```
 
 ## Step 1: Create a project
@@ -72,3 +77,12 @@ Claude and DeepSeek deployments in Foundry have their own endpoints:
 - [ ] Use **low reasoning effort** for extraction; save higher effort for hard judgments.
 - [ ] Cache every response to disk, so re-running a notebook never pays twice.
 - [ ] Check **Quotas** (tokens per minute) before a big run, and set a **budget alert** in *Cost Management*.
+
+---
+
+### ✅ Key takeaways
+- Your code talks to a **deployment name**, not a model name.
+- Use Batch for anything large: about half the price and no rate-limit headaches.
+- Test on 1 item, then 20, then everything.
+
+**Next chapter → [ESCO linking](04-esco-linking.md)**

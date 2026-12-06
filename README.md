@@ -38,9 +38,9 @@
 | 2 | **LLM skill extraction** | Prompt + strict JSON schema + verbatim evidence quote; 2 pilot rounds before the full Batch run | [docs/02](docs/02-llm-skill-extraction.md) |
 | ☁️ | **Azure AI Foundry guide** | From `ai.azure.com` to a working Python call in about 15 minutes | [docs/03](docs/03-azure-ai-foundry.md) |
 | 3 | **ESCO linking** | Embeddings find 5 candidates; a cheap LLM picks *exact / close / broader / none* | [docs/04](docs/04-esco-linking.md) |
-| 4 | **Evaluation without humans** | Validate the instruments on human gold first, then use them on your own data | [docs/05](docs/05-evaluation-without-humans.md) |
+| 4 | **Industry-aware ontology** | Role → skill and role × industry → skill edges, tested with a permutation test | [docs/05](docs/05-ontology.md) |
 | 5 | **Distillation + QLoRA + Ollama** | One paid labelling run → a local 8B model with no further API cost | [docs/06](docs/06-distillation-qlora-ollama.md) |
-| 6 | **Industry-aware ontology** | Role → skill and role × industry → skill edges, tested with a permutation test | [docs/07](docs/07-ontology.md) |
+| 6 | **Evaluation without humans** | Validate the instruments on human gold first, then use them on your own data | [docs/07](docs/07-evaluation-without-humans.md) |
 | 💡 | **Lessons learned** | What I would do the same way and what I would change | [docs/08](docs/08-lessons-learned.md) |
 
 ## 🧱 Tech stack
@@ -50,16 +50,18 @@
 ## 📂 Repository map
 
 ```
-├── docs/                 # the step-by-step guide (start here)
-├── src/                  # condensed, commented code for each stage
-│   ├── prompts.py            # extraction prompt + JSON schema + grounding check
-│   ├── extract.py            # pilot calls + Azure Batch API
-│   ├── esco_link.py          # embedding retrieval + LLM re-ranking
-│   ├── build_dataset.py      # teacher labels → chat JSONL (company split, context dropout)
-│   ├── train_qlora.py        # Unsloth QLoRA on Llama-3.1-8B (Kaggle)
-│   ├── judge_pairwise.py     # blind A/B judging with position swap
-│   └── build_ontology.py     # role / industry / skill graph + permutation test
-├── sql/data_prep.sql     # cleaning + de-duplication in plain SQL
+├── docs/                 # 8 chapters: the step-by-step guide (start here)
+├── sql/                  # step 0: table schema + cleaning / de-duplication
+│   ├── 00_schema.sql
+│   └── 01_data_prep.sql
+├── src/                  # steps 1-6, numbered in run order (see src/README.md)
+│   ├── prompts.py              # shared: prompt + JSON schema + evidence check
+│   ├── 01_extract_skills.py    # teacher LLM extraction (pilot or Batch API)
+│   ├── 02_link_esco.py         # embedding retrieval + LLM re-ranking
+│   ├── 03_build_ontology.py    # role / industry / skill graph + permutation test
+│   ├── 04_build_dataset.py     # teacher labels → chat JSONL for fine-tuning
+│   ├── 05_train_qlora.py       # Unsloth QLoRA on Llama-3.1-8B (Kaggle)
+│   └── 06_judge_pairwise.py    # blind A/B judging with position swap
 ├── examples/             # SYNTHETIC JSONL/CSV samples showing every data format
 ├── deploy/Modelfile      # Ollama recipe for the fine-tuned GGUF
 └── assets/               # figures
@@ -74,10 +76,10 @@ pip install -r requirements.txt
 cp .env.example .env          # add your Azure AI Foundry endpoint + key
 
 # 1) extract skills from the 3 synthetic postings (3 small API calls)
-python src/extract.py --input examples/sample_postings.jsonl --out out/skills.jsonl
+python src/01_extract_skills.py --input examples/sample_postings.jsonl --out out/skills.jsonl
 
 # 2) build a small ontology graph from the synthetic extraction output (no API)
-python src/build_ontology.py --skills examples/extraction_output.jsonl
+python src/03_build_ontology.py --skills examples/extraction_output.jsonl
 ```
 
 > 💡 No Azure account? You can still read every input and output format in [`examples/`](examples/).

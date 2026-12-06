@@ -1,6 +1,11 @@
-# 5 · Distillation: a free local model that does the teacher's job
+# Chapter 6 · Distillation: a free local model that does the teacher's job
 
-[← Evaluation](05-evaluation-without-humans.md) · Next: [Ontology →](07-ontology.md)
+[← Industry-aware ontology](05-ontology.md) · Chapter 6 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - what knowledge distillation is and why it saves money
+> - how to build a fine-tuning dataset that does not leak
+> - how to fine-tune an 8B model on a free GPU and serve it on a CPU
 
 ## The idea
 Paying a large API model every time new postings arrive does not scale, and it sends data to a third party. So the large model is used **once, as a teacher**, and its grounded labels train a **small open student**: Llama-3.1-8B-Instruct with QLoRA, on a **free Kaggle T4 GPU**. The student is then quantised and served by **Ollama on an ordinary CPU server**.
@@ -12,7 +17,7 @@ flowchart LR
     Q --> A[LoRA adapter]:::c --> G[Merge + GGUF q4_k_m] --> O[(Ollama on CPU<br/>no API cost)]:::db
     classDef h fill:#4E91F0,color:#fff,stroke:#4E91F0;
     classDef c fill:#156082,color:#fff,stroke:#156082;
-    classDef db fill:#C097F8,stroke:#8E5CD9;
+    classDef db fill:#C097F8,stroke:#8E5CD9,color:#1F1F1F;
 ```
 
 ## Building the dataset: four details that matter
@@ -45,7 +50,7 @@ One training example (synthetic) is in [`examples/train_example.jsonl`](../examp
 
 Tip: run `MAX_STEPS = 30` first to measure minutes per step and estimate the full epoch. Kaggle sessions time out, so save checkpoints and use `resume_from_checkpoint=True`.
 
-Code: [`src/train_qlora.py`](../src/train_qlora.py)
+Code: [`src/05_train_qlora.py`](../src/05_train_qlora.py)
 
 ## Serving it locally
 1. Load the base model + adapter and run `save_pretrained_gguf(..., quantization_method="q4_k_m")`. The result is about 5 GB.
@@ -53,4 +58,13 @@ Code: [`src/train_qlora.py`](../src/train_qlora.py)
 3. `ollama create skills-extractor -f Modelfile`, then call `http://localhost:11434/api/chat` with `"format": "json"`.
 
 ## How the student is evaluated
-On the held-out test companies, three systems are compared against the teacher labels: the **fine-tuned student**, the **base Llama** with the same prompt, and the static **ESCO occupation profile**. Metrics are micro P / R / F1, level accuracy, valid-JSON rate and grounding rate, with a paired **Wilcoxon** test on per-posting F1. Blind pairwise judges give a second check that does not use the teacher (see [Evaluation](05-evaluation-without-humans.md)).
+On the held-out test companies, three systems are compared against the teacher labels: the **fine-tuned student**, the **base Llama** with the same prompt, and the static **ESCO occupation profile**. Metrics are micro P / R / F1, level accuracy, valid-JSON rate and grounding rate, with a paired **Wilcoxon** test on per-posting F1. Blind pairwise judges give a second check that does not use the teacher (see [Evaluation](07-evaluation-without-humans.md)).
+
+---
+
+### ✅ Key takeaways
+- Pay the big model **once**, then run a small model for free.
+- Split by company and train on the answer only.
+- Run it yourself: `src/04_build_dataset.py` → `src/05_train_qlora.py` (Kaggle) → `deploy/Modelfile`.
+
+**Next chapter → [Evaluation without humans](07-evaluation-without-humans.md)**

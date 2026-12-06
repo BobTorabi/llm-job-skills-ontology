@@ -1,6 +1,11 @@
-# 4 · Evaluation without human raters
+# Chapter 7 · Evaluation without human raters
 
-[← ESCO linking](04-esco-linking.md) · Next: [Distillation + QLoRA →](06-distillation-qlora-ollama.md)
+[← Distillation + QLoRA + Ollama](06-distillation-qlora-ollama.md) · Chapter 7 of 8 · [Home](../README.md)
+
+> 🎯 **In this chapter you will learn**
+> - how to evaluate an LLM system when you cannot hire human annotators
+> - how to check that an LLM judge can be trusted
+> - how position-swapped pairwise judging removes bias
 
 Hiring expert annotators was not possible. Simply *trusting* an LLM judge is not convincing either. The design below gets around both problems: **first validate each instrument against human gold labels, then use it on your own data.**
 
@@ -39,9 +44,18 @@ flowchart LR
     Q -- yes --> W[Winner]:::c
     Q -- no --> T[Tie]:::t
     classDef c fill:#156082,color:#fff,stroke:#156082;
-    classDef t fill:#FBE3D6,stroke:#E97132;
+    classDef t fill:#FBE3D6,stroke:#E97132,color:#1F1F1F;
 ```
 
-Report the **win rate with a 95% CI**, a **sign test**, and **κ between the two judges**. Code: [`src/judge_pairwise.py`](../src/judge_pairwise.py) · sample output: [`examples/judge_verdicts.jsonl`](../examples/judge_verdicts.jsonl)
+Report the **win rate with a 95% CI**, a **sign test**, and **κ between the two judges**. Code: [`src/06_judge_pairwise.py`](../src/06_judge_pairwise.py) · sample output: [`examples/judge_verdicts.jsonl`](../examples/judge_verdicts.jsonl)
 
 > 📌 Scores will be added after the thesis is published.
+
+---
+
+### ✅ Key takeaways
+- **Validate the instrument before using it**: benchmark first, then your data.
+- Two judges from different model families, plus a position swap, make a strong design.
+- Run it yourself: `src/06_judge_pairwise.py`.
+
+**Next chapter → [Lessons learned](08-lessons-learned.md)**
