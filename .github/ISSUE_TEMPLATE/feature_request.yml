@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a new script, output or capability
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the change, and check whether it fits the Roadmap issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which pipeline step does it touch?
+      options:
+        - "01 Skill extraction"
+        - "02 ESCO linking"
+        - "03 Ontology"
+        - "04 Dataset"
+        - "05 QLoRA training"
+        - "06 Pairwise judging"
+        - "SQL"
+        - "Docs"
+        - "Other / not sure"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked the Roadmap issue and existing issues.
+          required: true
+        - label: My example uses synthetic data only.
+          required: true

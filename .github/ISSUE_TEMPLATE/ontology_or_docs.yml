@@ -1,0 +1,22 @@
+name: Docs or ontology issue
+description: A wrong or unclear chapter, a broken link, or a question about the ontology or ESCO linking
+labels: ["docs", "ontology", "needs-triage"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is it?
+      description: File and section, for example docs/05-ontology.md, "Thresholds".
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong or unclear?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested fix (optional)
+      description: Proposed wording or correction. For changes to prompts, use a Discussion instead.
