@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/BobTorabi/llm-job-skills-ontology/discussions
+    about: Ask how something works, share an idea, or suggest a better prompt (prompts are suggested here, not in pull requests).
+  - name: Security vulnerability
+    url: https://github.com/BobTorabi/llm-job-skills-ontology/security/advisories/new
+    about: Report a security problem privately. Do not open a public issue for this.

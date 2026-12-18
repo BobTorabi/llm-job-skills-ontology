@@ -90,6 +90,15 @@ python src/03_build_ontology.py --skills examples/extraction_output.jsonl
 - **No real postings are shared.** The original scraped postings cannot be redistributed under the job boards' terms of use, so every example in this repo is **synthetic**: realistic, but written for this repo.
 - **Results are public.** Scores, the ontology's size and the judges' verdicts are explained step by step in [Chapter 9 · Results](docs/09-results.md).
 
+## 🤝 Contributing
+
+Questions, fixes and ideas are welcome.
+
+- **Start here:** the [Roadmap](https://github.com/BobTorabi/llm-job-skills-ontology/issues/2) lists planned work, and [`good first issue`](https://github.com/BobTorabi/llm-job-skills-ontology/labels/good%20first%20issue) lists small tasks.
+- **Ask or suggest:** [Discussions](https://github.com/BobTorabi/llm-job-skills-ontology/discussions). Suggested prompt changes go there too.
+- **Report or propose:** [Issues](https://github.com/BobTorabi/llm-job-skills-ontology/issues).
+- **Read first:** [CONTRIBUTING](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md).
+
 ## 🎓 Academic context
 
 This repo comes from my PhD research on **Skills Intelligence**, which follows the **Design Science Research** methodology (Peffers et al., 2007; Hevner et al., 2004). The research question in short: *how can a job–skill ontology be built from labour-market data with machine learning, and kept up to date?*
