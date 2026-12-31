@@ -2,15 +2,15 @@
 
 [← LLM skill extraction](02-llm-skill-extraction.md) · Chapter 3 of 9 · [Home](../README.md)
 
-> 🎯 **In this chapter you will learn**
-> - how to create a project and deploy a model on ai.azure.com
-> - how to call it from Python with the standard OpenAI SDK
-> - what a JSONL batch file looks like, line by line
-> - how to run cheap Batch jobs and keep costs under control
+**In this chapter**
+- how to create a project and deploy a model on ai.azure.com
+- how to call it from Python with the standard OpenAI SDK
+- what a JSONL batch file looks like, line by line
+- how to run cheap batch jobs and keep costs under control
 
-This project's teacher model, embedding model and LLM judges all ran on **Azure AI Foundry** (`ai.azure.com`). This page is the short guide I wish I had on day one.
+This project's teacher model, embedding model and LLM judges all ran on Azure AI Foundry (`ai.azure.com`). This page is the short guide I wish I had on the first day.
 
-> ⚠️ Azure portal screens change often. The menu names below match late 2026. If a button has moved, search for it by name in the portal.
+> Note: Azure portal screens change often. The menu names below match late 2026. If a button has moved, search for it by name in the portal.
 
 ```mermaid
 flowchart LR
@@ -22,18 +22,18 @@ flowchart LR
 ```
 
 ## Step 1: Create a project
-1. Go to **https://ai.azure.com** and sign in with an account that has an Azure subscription. Students can use *Azure for Students* credit.
-2. Click **+ Create project**. Choose a name, a **resource group** and a **region**. The region decides which models and how much quota you get; *East US 2* and *Sweden Central* usually have the widest catalog.
+1. Go to **https://ai.azure.com** and sign in with an account that has an Azure subscription. Students can use Azure for Students credit.
+2. Click **+ Create project**. Choose a name, a resource group and a region. The region decides which models are available and how much quota you get. East US 2 and Sweden Central usually have the widest catalogue.
 
 ## Step 2: Deploy a model
-1. In the project, open **Model catalog** and search for the model (for example `gpt-5.4-mini`, `text-embedding-3-large`, or a partner model such as Claude or DeepSeek).
-2. Click **Deploy** and pick the deployment type:
-   - **Standard / Global Standard**: real-time calls. Use it for pilots, judges and re-ranking.
-   - **Global Batch**: about 50% cheaper, results within 24 hours. Use it for the full extraction run.
-3. Give the deployment a short **name**, for example `extractor`. Your code uses the deployment name, not the model name.
+1. In the project, open **Model catalog** and search for the model. Examples: `gpt-5.4-mini`, `text-embedding-3-large`, or a partner model such as Claude or DeepSeek.
+2. Click **Deploy** and choose a deployment type:
+   - **Standard / Global Standard:** real-time calls. Use it for pilots, judges and re-ranking.
+   - **Global Batch:** about 50% cheaper, with results within 24 hours. Use it for the full extraction run.
+3. Give the deployment a short name, for example `extractor`. Your code uses the deployment name, not the model name.
 
 ## Step 3: Copy the endpoint and key
-Open **Models + endpoints** → your deployment and copy the **Target URI / endpoint** and the **Key** into a local `.env` (never commit it):
+Open **Models + endpoints**, select your deployment, and copy the Target URI (endpoint) and the key into a local `.env` file. Never commit this file.
 
 ```bash
 AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/openai/v1/
@@ -42,7 +42,7 @@ EXTRACTOR_DEPLOYMENT=extractor
 ```
 
 ## Step 4: Call it from Python
-The `/openai/v1/` endpoint works with the **standard OpenAI SDK**, so no Azure-specific client is needed:
+The `/openai/v1/` endpoint works with the standard OpenAI SDK, so no Azure-specific client is needed:
 
 ```python
 import os
@@ -57,8 +57,8 @@ r = client.chat.completions.create(
 print(r.choices[0].message.content)
 ```
 
-## Step 5: Ask for structured JSON (so you never parse free text)
-Add a **JSON schema** to the call. With `strict: True`, the model can only answer in that exact shape:
+## Step 5: Ask for structured JSON
+Add a JSON schema to the call. With `strict: True`, the model can only answer in that exact shape:
 
 ```python
 schema = {"type": "object", "additionalProperties": False, "required": ["skills"],
@@ -74,10 +74,10 @@ print(r.choices[0].message.content)        # → {"skills": ["Python", "SQL"]}
 
 ## Step 6: Run thousands of calls with the Batch API
 
-Direct calls are fine for 20 postings. For thousands, the **Batch API** is better: you upload **one file with all requests**, Azure processes them in the background, and you download **one file with all answers**. It costs about half as much and has no rate-limit juggling.
+Direct calls are fine for 20 postings. For thousands, the Batch API is the better choice. You upload one file with all the requests, Azure processes them in the background, and you download one file with all the answers. It costs about half as much and avoids rate-limit handling.
 
 ### 6.1 What is a JSONL file?
-**JSONL** (JSON Lines) is a text file with **one complete JSON object per line**. There are no commas between lines and no surrounding `[ ]`. A batch input file with three postings looks like this when opened in a text editor (lines shortened here):
+JSONL (JSON Lines) is a text file with one complete JSON object per line. There are no commas between lines and no surrounding `[ ]`. A batch input file with three postings looks like this in a text editor (lines shortened here):
 
 ```text
 {"custom_id": "LinkedIn|1001", "method": "POST", "url": "/chat/completions", "body": {"model": "extractor-batch", "messages": [...]}}
@@ -86,11 +86,11 @@ Direct calls are fine for 20 postings. For thousands, the **Batch API** is bette
 ```
 
 ### 6.2 One input line, unfolded
-Here is the first line from above, pretty-printed and annotated. In the real file it sits on **one line**.
+Here is the first line above, pretty-printed and annotated. In the real file it sits on one line.
 
 ```jsonc
 {
-  "custom_id": "LinkedIn|1001",          // YOUR id → used to match the answer back to the posting
+  "custom_id": "LinkedIn|1001",          // your id, used to match the answer back to the posting
   "method": "POST",
   "url": "/chat/completions",            // which API to call
   "body": {                              // exactly what you would send in a normal call
@@ -106,7 +106,7 @@ Here is the first line from above, pretty-printed and annotated. In the real fil
 ```
 
 ### 6.3 One output line, unfolded
-Azure returns a JSONL file with one line per request, **not necessarily in the same order**, which is why `custom_id` matters:
+Azure returns a JSONL file with one line per request. The lines are not necessarily in the same order, which is why `custom_id` matters.
 
 ```jsonc
 {
@@ -117,12 +117,12 @@ Azure returns a JSONL file with one line per request, **not necessarily in the s
       "choices": [{
         "message": {
           "content": "{\"skills\": [{\"skill\": \"SQL\", \"level\": \"Advanced\", \"evidence_quote\": \"strong SQL\"}]}"
-        }                                // ↑ the model's answer: a JSON *string*, so json.loads() it
+        }                                // the model's answer: a JSON string, so json.loads() it
       }],
       "usage": {"prompt_tokens": 1450, "completion_tokens": 610}
     }
   },
-  "error": null                          // filled instead of "response" if this line failed
+  "error": null                          // filled in place of "response" if this line failed
 }
 ```
 
@@ -158,15 +158,15 @@ with open("batch_in.jsonl", "w", encoding="utf-8") as f:
         f.write(json.dumps({"custom_id": p["jobKey"], "method": "POST",
                             "url": "/chat/completions", "body": body}) + "\n")
 
-# 2) upload + start the job
+# 2) upload and start the job
 file = client.files.create(file=open("batch_in.jsonl", "rb"), purpose="batch")
 job = client.batches.create(input_file_id=file.id, endpoint="/chat/completions", completion_window="24h")
 
-# 3) wait (you can also close the notebook and check later with the job id)
+# 3) wait (you can also close the notebook and check later using the job id)
 while (job := client.batches.retrieve(job.id)).status not in ("completed", "failed", "expired", "cancelled"):
     print(job.status, job.request_counts); time.sleep(60)
 
-# 4) download and 5) match answers back to postings by custom_id
+# 4) download, then 5) match answers back to postings by custom_id
 results = {}
 for line in client.files.content(job.output_file_id).text.splitlines():
     r = json.loads(line)
@@ -174,14 +174,15 @@ for line in client.files.content(job.output_file_id).text.splitlines():
 print(results["LinkedIn|1001"])
 ```
 
-The full version, with prompt, schema and file splitting, is in [`src/01_extract_skills.py`](../src/01_extract_skills.py). Synthetic files: [input line](../examples/batch_request.jsonl) · [parsed output](../examples/extraction_output.jsonl).
+The full version, with the prompt, the schema and file splitting, is in [`src/01_extract_skills.py`](../src/01_extract_skills.py). Synthetic files: [input line](../examples/batch_request.jsonl) and [parsed output](../examples/extraction_output.jsonl).
 
 ### 6.6 Common problems
+
 | Symptom | Cause | Fix |
 |---|---|---|
-| Job fails at *validating* | Wrong deployment type, or `model` in the file ≠ deployment name | Deploy the model as **Global Batch** and use exactly that name |
+| Job fails at *validating* | Wrong deployment type, or the `model` in the file does not match the deployment name | Deploy the model as Global Batch and use exactly that name |
 | *Token limit / quota exceeded* | File too large for your enqueued-token quota | Split into parts of a few hundred lines and submit them one after another |
-| Some lines missing in the output | Individual requests failed | Read the error file (`job.error_file_id`), then resubmit only the missing `custom_id`s |
+| Some lines missing from the output | Individual requests failed | Read the error file (`job.error_file_id`), then resubmit only the missing `custom_id`s |
 | `json.loads` error on the answer | No schema was used | Add `response_format` with `strict: true` (Step 5) |
 
 ## Step 7: Partner models as judges
@@ -189,19 +190,19 @@ Claude and DeepSeek deployments in Foundry have their own endpoints:
 - **DeepSeek** works through the same OpenAI SDK, pointed at its endpoint.
 - **Claude** can be called with a plain HTTP `POST` to `<endpoint>/v1/messages` (Anthropic Messages format), so no extra package is needed.
 
-## Cost and quota checklist ✅
-- [ ] Test on **1 item**, then **20**, then run everything.
-- [ ] Prefer **Batch** for anything above a few hundred calls.
-- [ ] Use **low reasoning effort** for extraction; save higher effort for hard judgments.
+## Cost and quota checklist
+- [ ] Test on 1 item, then 20, then run everything.
+- [ ] Use Batch for anything above a few hundred calls.
+- [ ] Use low reasoning effort for extraction, and save higher effort for hard judgements.
 - [ ] Cache every response to disk, so re-running a notebook never pays twice.
-- [ ] Check **Quotas** (tokens per minute) before a big run, and set a **budget alert** in *Cost Management*.
+- [ ] Check quotas (tokens per minute) before a large run, and set a budget alert in Cost Management.
 
 ---
 
-### ✅ Key takeaways
-- Your code talks to a **deployment name**, not a model name.
-- Use Batch for anything large: about half the price and no rate-limit headaches.
-- A batch file is just **one request per line**; `custom_id` brings each answer back to its posting.
+### Key takeaways
+- Your code talks to a deployment name, not a model name.
+- Use Batch for anything large. It costs about half as much and avoids rate-limit problems.
+- A batch file is one request per line. `custom_id` brings each answer back to its posting.
 - Test on 1 item, then 20, then everything.
 
-**Next chapter → [ESCO linking](04-esco-linking.md)**
+**Next chapter: [ESCO linking](04-esco-linking.md)**
