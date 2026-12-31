@@ -2,15 +2,15 @@
 
 [← Azure AI Foundry guide](03-azure-ai-foundry.md) · Chapter 4 of 9 · [Home](../README.md)
 
-> 🎯 **In this chapter you will learn**
-> - why embeddings alone are not enough to link skills to a taxonomy
-> - the retrieve-then-rerank pattern
-> - why an unlinked skill can be valuable information
+**In this chapter**
+- why embeddings alone are not enough to link skills to a taxonomy
+- the retrieve-then-rerank pattern
+- why a skill with no taxonomy match can still be useful information
 
 ## The problem
-The LLM writes skills the way postings do: *"power bi"*, *"stakeholder mgmt"*, *"data modelling"*. **ESCO** (the EU's multilingual skills taxonomy) writes them as concepts with verb phrases: *"use Microsoft Power BI"*, *"manage stakeholder relationships"*. Linking the two gives every skill a stable URI, a definition and a place in a hierarchy.
+The LLM writes skills the way job postings do: "power bi", "stakeholder mgmt", "data modelling". ESCO, the EU's multilingual skills taxonomy, writes them as concepts phrased as verbs: "use Microsoft Power BI", "manage stakeholder relationships". Linking the two gives every skill a stable URI, a definition and a place in a hierarchy.
 
-## Two steps: first normalise, then link
+## Two steps: normalise first, then link
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 ### Why embeddings alone were not enough
-Short skill names compared with long ESCO phrases get **low cosine scores even when they mean the same thing**. A single threshold either misses true links or accepts merely *related* ones. So embeddings only **retrieve** candidates, and a small LLM **decides**:
+Short skill names compared with long ESCO phrases get low cosine scores, even when they mean the same thing. A single threshold either misses true links or accepts links that are only related. So embeddings are used only to retrieve candidates, and a small LLM makes the decision:
 
 ```text
 You link skill phrases from job postings to the ESCO skills taxonomy.
@@ -39,21 +39,22 @@ Given a skill phrase and up to 5 ESCO candidates, choose the candidate with the 
 - broader: an ESCO concept that clearly includes the skill as a specific case
 - none:    no candidate fits. Do not choose a merely related or overlapping skill.
 ```
-The answer is again a strict JSON schema: `{"choice": 0-5, "relation": "exact|close|broader|none"}`. See [`examples/esco_rerank.jsonl`](../examples/esco_rerank.jsonl).
 
-### Spend the LLM budget on the head of the distribution
-Skill frequencies have a long tail. The LLM re-ranks only skills above a **minimum frequency**, which covers most occurrences. The rare tail is linked only when the embedding similarity is very high, and is otherwise kept as *unlinked*.
+The answer is also a strict JSON schema: `{"choice": 0-5, "relation": "exact|close|broader|none"}`. See [`examples/esco_rerank.jsonl`](../examples/esco_rerank.jsonl).
 
-### "none" is a feature, not a failure
-A skill with no ESCO equivalent (a new tool, a recent technique) is exactly what a *dynamic* ontology should surface. These skills form the **"new"** group in the ontology.
+### Spend the LLM budget on the frequent skills
+Skill frequencies have a long tail. The LLM re-ranks only skills above a minimum frequency, which covers most of the occurrences. The rare tail is linked only when embedding similarity is very high. Otherwise it stays unlinked.
+
+### "none" is a result, not a failure
+A skill with no ESCO equivalent, such as a new tool or a recent technique, is exactly what a dynamic ontology should surface. These skills form the "new" group in the ontology.
 
 Code: [`src/02_link_esco.py`](../src/02_link_esco.py)
 
 ---
 
-### ✅ Key takeaways
-- Embeddings give **recall**, a small LLM gives **precision**.
-- Spend LLM calls on frequent skills; the long tail is cheap to handle.
-- Run it yourself: `python src/02_link_esco.py`.
+### Key takeaways
+- Embeddings give recall. A small LLM gives precision.
+- Spend LLM calls on frequent skills. The long tail is cheap to handle.
+- To run it: `python src/02_link_esco.py`. You need the ESCO v1.2 skills CSV (`skills_en.csv`), downloaded separately, in the working directory, and a `.env` file with your Azure settings.
 
-**Next chapter → [Industry-aware ontology](05-ontology.md)**
+**Next chapter: [Industry-aware ontology](05-ontology.md)**

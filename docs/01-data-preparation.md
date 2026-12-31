@@ -2,13 +2,13 @@
 
 [← README](../README.md) · Chapter 1 of 9 · [Home](../README.md)
 
-> 🎯 **In this chapter you will learn**
-> - how to merge several job boards into one clean, traceable table
-> - why you should log removals instead of deleting rows
-> - how a simple hash finds the same ad posted on different sites
+**In this chapter**
+- how to merge several job boards into one clean, traceable table
+- why removals should be logged rather than deleted
+- how a simple hash finds the same ad posted on different sites
 
 ## The goal
-Turn job postings scraped from **Indeed, Glassdoor and LinkedIn** in **Australia, Canada, the UK and the US** into a single analytical table with one clean row per real job ad. The scope is **5 data roles**: Data Scientist, Data Analyst, Data Engineer, ML Engineer and BI Analyst.
+The aim is one analytical table with one clean row per real job ad. The postings were scraped from **Indeed, Glassdoor and LinkedIn** in **Australia, Canada, the UK and the US**. The scope is five data roles: Data Scientist, Data Analyst, Data Engineer, ML Engineer and BI Analyst.
 
 ## The flow
 
@@ -29,12 +29,12 @@ flowchart TD
 
 ## Five decisions worth copying
 
-1. **Never delete; log instead.** Every removed row goes to `Excluded(rowKey, reason)`. One `GROUP BY reason` then gives you the *removal funnel* table that reviewers always ask for. → [`sql/01_data_prep.sql`](../sql/01_data_prep.sql)
-2. **Detect cross-platform duplicates with a hash.** The same ad often appears on LinkedIn *and* Indeed. Hashing `lower(title) | lower(description)` catches it in one pass. A side benefit: the hash shows how much the platforms overlap.
-3. **Map roles from the title, not the description.** Descriptions are full of boilerplate. On a sample, description keywords gave the wrong role for about half the ads. Ordered regex rules on the normalised title work well:
+1. **Log removals instead of deleting them.** Every removed row goes to `Excluded(rowKey, reason)`. A single `GROUP BY reason` then produces the removal funnel that reviewers usually ask for. See [`sql/01_data_prep.sql`](../sql/01_data_prep.sql).
+2. **Detect cross-platform duplicates with a hash.** The same ad often appears on both LinkedIn and Indeed. Hashing `lower(title) | lower(description)` catches most of these in one pass. The hash also shows how much the platforms overlap.
+3. **Map roles from the title, not the description.** Descriptions contain a lot of boilerplate. On a sample, description keywords gave the wrong role for about half of the ads. Ordered regex rules applied to the normalised title worked better:
 
    ```python
-   RULES = [  # first match wins → the order of the rules matters
+   RULES = [  # first match wins, so the order of the rules matters
        ("OUT",            r"\bbusiness (systems |process )?analyst\b|\brecruit\w*|\blecturer\b"),
        ("Data Scientist", r"\bdata scien\w*"),
        ("ML Engineer",    r"\bmachine learning\b|\bmlops\b|\bai engineer\b|\bnlp\b|\bllms?\b"),
@@ -42,9 +42,9 @@ flowchart TD
        # ...
    ]
    ```
-   Titles that match no rule go to a small **REVIEW** queue. Titles still unclear after review are marked **OUT**, so in-scope counts are a conservative lower bound.
-4. **Sector belongs to the company, not the posting.** Compute it per company, with a robust key (`companyId` → else `companyUrl` → else `companyName`; watch out for placeholder ids like `0`). Map raw labels to 11 sector groups with keyword rules, and send only the leftovers to an LLM.
-5. **Write new tables; never overwrite.** Name them `Jobs_Step2`, `Jobs_Step3_v2`, … Every number in the thesis can then be traced to a table.
+   Titles that match no rule go to a small REVIEW queue. Titles that are still unclear after review are marked OUT, so the in-scope counts are a conservative lower bound.
+4. **Assign sector to the company, not the posting.** Compute it per company, using a robust key: `companyId`, else `companyUrl`, else `companyName`. Placeholder IDs such as `0` need to be excluded. Raw labels are mapped to 11 sector groups with keyword rules, and only the leftovers go to an LLM.
+5. **Write new tables and never overwrite old ones.** Name them `Jobs_Step2`, `Jobs_Step3_v2`, and so on. Every number in the thesis can then be traced back to a table.
 
 ## Output schema (simplified)
 
@@ -57,13 +57,13 @@ flowchart TD
 | `companySector` | `Financial Services & Insurance` |
 | `country` | `United Kingdom` |
 
-See [`examples/sample_postings.jsonl`](../examples/sample_postings.jsonl) for synthetic rows.
+Synthetic rows are in [`examples/sample_postings.jsonl`](../examples/sample_postings.jsonl).
 
 ---
 
-### ✅ Key takeaways
-- Clean data is mostly a matter of **traceability**: every number should lead back to a table.
-- Title-based rules beat description keywords for role mapping.
-- Run it yourself: `sql/00_schema.sql` then `sql/01_data_prep.sql`.
+### Key takeaways
+- Clean data mostly comes down to traceability. Every number should lead back to a table.
+- Title-based rules work better than description keywords for role mapping.
+- To run it: `sql/00_schema.sql`, then `sql/01_data_prep.sql`.
 
-**Next chapter → [LLM skill extraction](02-llm-skill-extraction.md)**
+**Next chapter: [LLM skill extraction](02-llm-skill-extraction.md)**
